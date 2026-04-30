@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Keiwok · Sistema de Costos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- SIDEBAR ESCRITORIO -->
+<nav class="sb" id="sidebar">
+  <div class="logo">
+    <div class="logo-n">KEI<span>WOK</span></div>
+    <div class="logo-t">COSTOS · v3.1</div>
+  </div>
+  <div class="nav">
+    <div class="nl">Principal</div>
+    <div class="ni on" data-page="dashboard"><span class="ico">⚡</span><span>Dashboard</span></div>
+    <div class="ni" data-page="recetas"><span class="ico">📋</span><span>Recetas</span></div>
+    <div class="ni" data-page="ingredientes"><span class="ico">🥬</span><span>Ingredientes</span></div>
+    <div class="ni" data-page="historial"><span class="ico">🕒</span><span>Historial</span></div>
+    <div class="nl">Herramientas</div>
+    <div class="ni" data-page="simulador"><span class="ico">🧮</span><span>Simulador</span></div>
+    <div class="ni" data-page="rentabilidad"><span class="ico">📊</span><span>Rentabilidad</span></div>
+    <div class="ni" data-page="reportes"><span class="ico">🖨️</span><span>Reportes PDF</span></div>
+    <div class="ni" data-page="costeo"><span class="ico">🔬</span><span>Costeo Real</span></div>
+  </div>
+  <div class="sb-bot"><div class="fc-pill">Food Cost prom.<br><b id="fc-sb">—</b></div></div>
+</nav>
+
+<!-- BARRA DE NAVEGACIÓN MÓVIL INFERIOR -->
+<nav class="mobile-nav" id="mobile-nav">
+  <div class="mobile-nav-item active" data-page="dashboard">
+    <span class="mobile-nav-icon">⚡</span>
+    <span class="mobile-nav-label">Inicio</span>
+  </div>
+  <div class="mobile-nav-item" data-page="recetas">
+    <span class="mobile-nav-icon">📋</span>
+    <span class="mobile-nav-label">Recetas</span>
+  </div>
+  <div class="mobile-nav-item" data-page="costeo">
+    <span class="mobile-nav-icon">🔬</span>
+    <span class="mobile-nav-label">Costeo</span>
+  </div>
+  <div class="mobile-nav-item" data-page="simulador">
+    <span class="mobile-nav-icon">🧮</span>
+    <span class="mobile-nav-label">Simular</span>
+  </div>
+  <div class="mobile-nav-item mobile-nav-more" id="mobile-more-btn">
+    <span class="mobile-nav-icon">⋯</span>
+    <span class="mobile-nav-label">Más</span>
+  </div>
+</nav>
+
+<!-- MENÚ DESPLEGABLE "MÁS" -->
+<div class="mobile-more-menu" id="mobile-more-menu">
+    <div class="mobile-nav-item" data-page="ingredientes">
+      <span class="mobile-nav-icon">🥬</span>
+      <span class="mobile-nav-label">Ingred.</span>
+    </div>
+    <div class="mobile-nav-item" data-page="historial">
+      <span class="mobile-nav-icon">🕒</span>
+      <span class="mobile-nav-label">Histor.</span>
+    </div>
+  <div class="mobile-nav-item" data-page="rentabilidad">
+    <span class="mobile-nav-icon">📊</span>
+    <span class="mobile-nav-label">Rentabilidad</span>
+  </div>
+  <div class="mobile-nav-item" data-page="reportes">
+    <span class="mobile-nav-icon">🖨️</span>
+    <span class="mobile-nav-label">Reportes PDF</span>
+  </div>
+</div>
+
+<main class="main" id="main-content">
+
+<!-- ════ DASHBOARD ════ -->
+<div id="page-dashboard" class="page active">
+  <div class="ph"><div class="ph-title">Dashboard</div><div class="ph-sub">RESUMEN OPERACIONAL · KEIWOK</div></div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-l">Platos activos</div><div class="kpi-v" id="kpi-t">—</div><div class="kpi-s">en carta</div></div>
+    <div class="kpi gold"><div class="kpi-l">Food Cost promedio</div><div class="kpi-v" id="kpi-fc">—</div><div class="kpi-s">objetivo &lt;32%</div></div>
+    <div class="kpi green"><div class="kpi-l">Mejor margen</div><div class="kpi-v" id="kpi-bm">—</div><div class="kpi-s" id="kpi-bn">—</div></div>
+    <div class="kpi ember"><div class="kpi-l">Platos críticos</div><div class="kpi-v" id="kpi-cr">—</div><div class="kpi-s">food cost &gt;45%</div></div>
+  </div>
+  <div class="sh"><h2>Resumen por categoría</h2><div class="sh-l"></div></div>
+  <div class="tw"><table style="width:100%;border-collapse:collapse" id="dash-t">
+    <thead><tr id="dash-th"></tr></thead><tbody id="dash-tb"></tbody>
+  </table></div>
+</div>
+
+<!-- ════ RECETAS ════ -->
+<div id="page-recetas" class="page">
+  <div class="ph"><div class="ph-title">Fichas de Recetas</div><div class="ph-sub">EXPANDÍ PARA VER DETALLE · EDITÁ CUALQUIER PLATO</div></div>
+  <div class="tb">
+    <div class="srch"><span style="color:var(--mut)">⌕</span><input type="text" id="srch" placeholder="Buscar plato..." oninput="window.recetasModule.renderRecetas()"></div>
+    <div id="cat-fs" style="display:flex;gap:7px;flex-wrap:wrap;"></div>
+    <button class="btn-primary" onclick="window.modalEditor.openNewRecipe()">+ Nuevo plato</button>
+  </div>
+  <div id="rec-list"></div>
+</div>
+
+<!-- ════ INGREDIENTES ════ -->
+<div id="page-ingredientes" class="page">
+  <div class="ph"><div class="ph-title">Ingredientes</div><div class="ph-sub">ACTUALIZA PRECIOS → TODO SE RECALCULA AUTOMÁTICAMENTE</div></div>
+  <div class="info-bar">🔵 <b>Tip:</b> Modifica el precio de cualquier ingrediente y todos los platos se actualizan en tiempo real. Los valores se guardan en tu navegador.</div>
+  <div style="background:rgba(39,174,96,.07);border:1px solid rgba(39,174,96,.2);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:11px;color:var(--mut2);font-family:'DM Mono',monospace;">
+    ✅ <b style="color:var(--green2)">51 precios actualizados</b> desde inventario real Keiwok · 22/04/2026 · Los precios en <span style="color:var(--gold)">dorado</span> provienen directamente del sistema de inventario.
+  </div>
+  <div class="ing-grid" id="ing-grid"></div>
+</div>
+<!-- ════ HISTORIAL DE PRECIOS ════ -->
+<div id="page-historial" class="page">
+  <div class="ph">
+    <div class="ph-title">Historial de Precios</div>
+    <div class="ph-sub">REGISTRO DE CAMBIOS · TENDENCIAS · ESTADÍSTICAS</div>
+  </div>
+  <div class="info-bar">🕒 <b>Registro automático:</b> Cada vez que modificas un precio, queda guardado aquí. Puedes filtrar por ingrediente y exportar a CSV.</div>
+  <div id="historial-content"></div>
+</div>
+
+<!-- ════ SIMULADOR ════ -->
+<div id="page-simulador" class="page">
+  <div class="ph"><div class="ph-title">Simulador de Precios</div><div class="ph-sub">¿CUÁNTO COBRAR POR UN PLATO NUEVO?</div></div>
+  <div class="sim-wrap">
+    <div class="sim-card">
+      <div class="sim-t">⚙️ Parámetros</div>
+      <div class="fg"><label class="fl">Nombre del plato</label><input class="fi" id="s-nom" type="text" placeholder="ej: Nuevo Roll Especial" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Costo ingrediente principal ($)</label><input class="fi" id="s-ing" type="number" value="2500" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Otros insumos / mise en place ($)</label><input class="fi" id="s-otros" type="number" value="800" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Mano de obra estimada ($)</label><input class="fi" id="s-mo" type="number" value="400" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Porciones que rinde</label><input class="fi" id="s-porc" type="number" value="1" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Food Cost objetivo (%)</label><input class="fi" id="s-fc" type="number" value="32" oninput="window.simuladorModule.calcSim()"></div>
+      <div class="fg"><label class="fl">Comparar con plato de carta</label>
+        <select class="fi" id="s-cmp" onchange="window.simuladorModule.cmpR()"><option value="">Selecciona...</option></select>
+      </div>
+      <div id="s-cmp-r"></div>
+      <div class="sim-tip"><b>Benchmarks Chile:</b><br>Rolls/Sushi: 28–32% · Nikkei: 30–35%<br>Ceviches/Mariscos: 35–40% · Bowls arroz: 25–30%<br>Al Wok: 20–28% · Entradas: 22–28%<br>Gyosas: 28–34% · Promos: 32–38%</div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-t">📐 Resultados</div>
+      <div class="srr"><div><div class="srr-l">Costo real por porción</div><div class="srr-n">ing + insumos + mano de obra</div></div><div class="srr-v sm" id="sr-c">$—</div></div>
+      <div class="srr"><div class="srr-l">Precio mínimo (break-even)</div><div class="srr-v sm" id="sr-min">$—</div></div>
+      <div class="srr"><div><div class="srr-l">Precio recomendado</div><div class="srr-n">+10% sobre mínimo</div></div><div class="srr-v gold" id="sr-rec">$—</div></div>
+      <div class="srr"><div><div class="srr-l">Precio premium</div><div class="srr-n">+25% sobre mínimo</div></div><div class="srr-v sm" id="sr-prm">$—</div></div>
+      <div class="srr"><div class="srr-l">Margen a precio recomendado</div><div class="srr-v green" id="sr-mg">$—</div></div>
+      <div class="srr"><div class="srr-l">Food Cost real</div><div class="srr-v sm" id="sr-fcr">—%</div></div>
+      <div class="srr" style="border:none"><div class="srr-l">Rentabilidad mensual estimada</div>
+        <div style="text-align:right">
+          <div class="srr-v sm" id="sr-renta">$—</div>
+          <div class="srr-n">vendiendo <input id="sr-v" type="number" value="50" style="width:36px;background:var(--bdr);border:none;color:var(--cream);font-size:11px;border-radius:3px;padding:1px 4px;outline:none" oninput="window.simuladorModule.calcSim()"> uds/mes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RENTABILIDAD ════ -->
+<div id="page-rentabilidad" class="page">
+  <div class="ph"><div class="ph-title">Análisis de Rentabilidad</div><div class="ph-sub">RANKING AUTOMÁTICO · ACTUALIZA CON PRECIOS REALES</div></div>
+  <div class="rent-grid" style="margin-bottom:20px;">
+    <div class="tw"><div class="tw-hd"><div class="tw-title">🏆 Top 10 — Mayor Margen ($)</div></div><div style="padding:4px 14px 10px" id="top-mg"></div></div>
+    <div class="tw"><div class="tw-hd"><div class="tw-title">⚠️ Top 10 — Mayor Food Cost %</div></div><div style="padding:4px 14px 10px" id="top-fc"></div></div>
+  </div>
+  <div class="sh"><h2>Benchmarks gastronomía Chile</h2><div class="sh-l"></div></div>
+  <div class="tw"><div style="padding:0 16px;">
+    <div class="bench-row"><span>Rolls / Sushi clásico</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">28–32%</span><span class="bdg b-ok">✅ Óptimo</span></div></div>
+    <div class="bench-row"><span>Sushi Nikkei / especiales</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">30–35%</span><span class="bdg b-ok">✅ Óptimo</span></div></div>
+    <div class="bench-row"><span>Ceviches / Mariscos</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--orange)">35–40%</span><span class="bdg b-warn">⚠️ Aceptable</span></div></div>
+    <div class="bench-row"><span>Gohan Bowls / Arroz</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">25–30%</span><span class="bdg b-ok">✅ Óptimo</span></div></div>
+    <div class="bench-row"><span>Al Wok / Fideos</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">20–28%</span><span class="bdg b-ok">✅ Excelente</span></div></div>
+    <div class="bench-row"><span>Entradas fritas</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">22–28%</span><span class="bdg b-ok">✅ Excelente</span></div></div>
+    <div class="bench-row"><span>Gyosas</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">28–34%</span><span class="bdg b-ok">✅ Óptimo</span></div></div>
+    <div class="bench-row" style="border:none"><span>Promociones / Combos</span><div style="display:flex;gap:10px;align-items:center"><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold2)">32–38%</span><span class="bdg b-ok">✅ Óptimo</span></div></div>
+  </div></div>
+</div>
+
+<!-- ════ REPORTES PDF ════ -->
+<div id="page-reportes" class="page">
+  <div class="ph"><div class="ph-title">Reportes PDF</div><div class="ph-sub">EXPORTA FICHAS TÉCNICAS · RESUMEN DE COSTOS · MENÚ CON PRECIOS</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;" id="report-cards">
+    <div class="rpt-card" onclick="window.reportesModule.selectReport('fichas')" id="rc-fichas">
+      <div class="rpt-icon">📋</div><div class="rpt-title">Fichas Técnicas</div><div class="rpt-desc">Una ficha por plato con ingredientes, gramajes y costos.</div>
+    </div>
+    <div class="rpt-card" onclick="window.reportesModule.selectReport('costos')" id="rc-costos">
+      <div class="rpt-icon">💰</div><div class="rpt-title">Resumen de Costos</div><div class="rpt-desc">Todos los platos con costo, precio, food cost % y margen.</div>
+    </div>
+    <div class="rpt-card" onclick="window.reportesModule.selectReport('menu')" id="rc-menu">
+      <div class="rpt-icon">🍽️</div><div class="rpt-title">Carta para Cliente</div><div class="rpt-desc">Menú limpio con nombre y precio de venta.</div>
+    </div>
+  </div>
+  <div class="tw" style="margin-bottom:20px;">
+    <div class="tw-hd"><div class="tw-title" id="rpt-opt-title">Opciones del reporte</div></div>
+    <div style="padding:18px 20px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div><label class="ef-label">Categoría</label><select class="fi" id="rpt-cat"><option value="all">Todas</option></select></div>
+        <div><label class="ef-label">Ordenar por</label><select class="fi" id="rpt-sort"><option value="cat">Categoría</option><option value="nombre">Nombre A→Z</option><option value="fc">Food Cost</option><option value="mg">Margen</option></select></div>
+        <div id="rpt-extra-opt"><label class="ef-label">Incluir costos</label><select class="fi" id="rpt-show-costs"><option value="yes">Sí</option><option value="no">No</option></select></div>
+      </div>
+      <button class="btn-primary" onclick="window.reportesModule.generateReport()">🖨️ Generar y abrir PDF</button>
+    </div>
+  </div>
+  <div class="sh"><h2>Vista previa</h2><div class="sh-l"></div></div>
+  <div id="rpt-preview" style="background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);min-height:200px;padding:20px;"></div>
+</div>
+
+<!-- ════ COSTEO REAL ════ -->
+<div id="page-costeo" class="page">
+  <div class="ph"><div class="ph-title">Costeo Real por Plato</div><div class="ph-sub">COSTO TOTAL REAL · INGREDIENTES + ENERGÍA + MANO DE OBRA + OVERHEAD</div></div>
+  <div class="info-bar">⚡ <b>Cómo funciona:</b> Configura tus equipos y parámetros del negocio una sola vez — luego selecciona cualquier plato y obtén su costo real completo.</div>
+  <div style="display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--bdr);padding-bottom:0;" class="costeo-tabs-wrapper">
+    <button class="ctab on" id="ctab-calc" onclick="window.costeoRealModule.switchCTab('calc')">🔬 Calculadora</button>
+    <button class="ctab" id="ctab-equipos" onclick="window.costeoRealModule.switchCTab('equipos')">⚡ Equipos</button>
+    <button class="ctab" id="ctab-negocio" onclick="window.costeoRealModule.switchCTab('negocio')">🏠 Negocio</button>
+  </div>
+  <div id="ctab-calc-content">
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:20px;" class="costeo-grid">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="ds"><div class="ds-t">Plato a costear</div>
+          <div class="fg"><label class="ef-label">Cargar desde carta</label><select class="fi" id="cr-plato-sel" onchange="window.costeoRealModule.loadPlatoParaCosteo()"><option value="">— Nuevo plato —</option></select></div>
+          <div class="fg"><label class="ef-label">Nombre del plato</label><input class="fi" id="cr-nombre" type="text" placeholder="ej: Batayaki Roll" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+        </div>
+        <div class="ds"><div class="ds-t">1 · Materia Prima con Merma</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="merma-grid">
+            <div class="fg"><label class="ef-label">Costo sin merma $</label><input class="fi" id="cr-cmp-base" type="number" value="3200" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">% Merma limpieza</label><input class="fi" id="cr-merma-limp" type="number" value="10" min="0" max="60" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">% Merma cocción</label><input class="fi" id="cr-merma-coc" type="number" value="15" min="0" max="50" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">Otros insumos $</label><input class="fi" id="cr-otros" type="number" value="500" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+          </div>
+          <div id="cr-merma-result" style="background:var(--sur);border-radius:4px;padding:9px 12px;font-size:12px;color:var(--mut2);font-family:'DM Mono',monospace;"></div>
+        </div>
+        <div class="ds"><div class="ds-t">2 · Energía Directa</div>
+          <div id="cr-equipos-sel"></div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-size:12px;"><span style="color:var(--mut2)">Total energía</span><span id="cr-energia-total" style="font-family:'DM Mono',monospace;color:var(--gold2);font-weight:600;">$—</span></div>
+        </div>
+        <div class="ds"><div class="ds-t">3 · Mano de Obra</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="mod-grid">
+            <div class="fg"><label class="ef-label">Sueldo bruto $/mes</label><input class="fi" id="cr-sueldo" type="number" value="600000" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">% Cargas sociales</label><input class="fi" id="cr-cargas" type="number" value="18" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">Horas/mes</label><input class="fi" id="cr-horas" type="number" value="176" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">Minutos prep.</label><input class="fi" id="cr-minutos" type="number" value="8" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+            <div class="fg"><label class="ef-label">Porciones/tanda</label><input class="fi" id="cr-tanda" type="number" value="1" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+          </div>
+          <div id="cr-mod-result" style="background:var(--sur);border-radius:4px;padding:9px 12px;font-size:12px;color:var(--mut2);font-family:'DM Mono',monospace;"></div>
+        </div>
+        <div class="ds"><div class="ds-t">4 · Overhead</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;"><span style="color:var(--mut2)">Overhead/plato</span><span id="cr-oh-por-plato" style="font-family:'DM Mono',monospace;color:var(--gold2);font-weight:600;">$—</span></div>
+        </div>
+      </div>
+      <div style="position:sticky;top:20px;align-self:start;" class="costeo-results">
+        <div class="ds" style="border:1px solid var(--bdr2);">
+          <div class="ds-t" style="color:var(--gold2);">Resultado</div>
+          <div id="cr-waterfall" style="margin-bottom:16px;"></div>
+          <div style="background:var(--sur);border:1px solid var(--bdr2);border-radius:6px;padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--mut);">COSTO TOTAL REAL</span><span id="cr-total" style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--wht);">$—</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><div style="font-size:9px;color:var(--mut);">VS PRECIO</div><div id="cr-vs-precio" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">—</div></div><div><div style="font-size:9px;color:var(--mut);">FC REAL</div><div id="cr-fc-real" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">—</div></div></div>
+          </div>
+          <div style="margin-bottom:14px;"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--mut);margin-bottom:8px;">PRECIO SUGERIDO</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <div style="background:var(--card2);border-radius:4px;padding:10px;text-align:center;"><div style="font-size:9px;color:var(--mut);">FC=35%</div><div id="cr-p35" style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">$—</div></div>
+              <div style="background:rgba(201,151,58,.1);border:1px solid rgba(201,151,58,.3);border-radius:4px;padding:10px;text-align:center;"><div style="font-size:9px;color:var(--gold);">FC=30%</div><div id="cr-p30" style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gold2);">$—</div></div>
+              <div style="background:var(--card2);border-radius:4px;padding:10px;text-align:center;"><div style="font-size:9px;color:var(--mut);">FC=25%</div><div id="cr-p25" style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">$—</div></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;"><label class="ef-label">Precio carta $</label><input class="fi" id="cr-precio-carta" type="number" placeholder="ej: 9800" oninput="window.costeoRealModule.calcCosteoReal()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="ctab-equipos-content" style="display:none;">
+    <div class="info-bar">⚡ Configura tus equipos y su consumo energético real.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;" id="equipos-grid"></div>
+    <button class="btn-primary" onclick="window.costeoRealModule.addEquipo()">+ Agregar equipo</button>
+  </div>
+  <div id="ctab-negocio-content" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="negocio-grid">
+      <div class="ds"><div class="ds-t">Costos Fijos Mensuales</div><div id="negocio-fijos"></div></div>
+      <div class="ds"><div class="ds-t">Parámetros</div><div id="negocio-operacion"></div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr);"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--mut);margin-bottom:8px;">RESUMEN</div><div class="cr"><span class="cr-l">Overhead total</span><span id="neg-oh-total" class="cr-v"></span></div><div class="cr"><span class="cr-l">Platos/mes</span><span id="neg-platos" class="cr-v"></span></div><div class="cr tot"><span>Overhead/plato</span><span id="neg-oh-plato" class="cr-v" style="color:var(--gold2);"></span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ════ MODALES ════ -->
+<div class="overlay" id="modal-overlay" onclick="window.modalEditor.overlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hd"><div class="modal-title" id="modal-title">Editar Plato</div><button class="modal-close-x" onclick="window.modalEditor.closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="ef-grid">
+        <div class="ef-full"><label class="ef-label">Nombre del plato</label><input class="ef-inp" id="ef-nombre" type="text" placeholder="Nombre del plato"></div>
+        <div><label class="ef-label">Categoría</label><input class="ef-inp" id="ef-cat" type="text" placeholder="ej: Sushi Nikkei" list="cat-list"><datalist id="cat-list"></datalist></div>
+        <div><label class="ef-label">Porciones</label><input class="ef-inp" id="ef-por" type="number" value="1" min="1" oninput="window.modalEditor.updateLivePreview()"></div>
+        <div><label class="ef-label">Precio venta ($)</label><input class="ef-inp" id="ef-pv" type="number" placeholder="ej: 8500" oninput="window.modalEditor.updateLivePreview()"></div>
+        <div><label class="ef-label">Otros insumos ($)</label><input class="ef-inp" id="ef-otros" type="number" value="500" oninput="window.modalEditor.updateLivePreview()"></div>
+      </div>
+      <div class="ing-list-title">Ingredientes</div>
+      <div id="ing-edit-list"></div>
+      <div class="add-ing-row"><button class="btn-ghost" onclick="window.modalEditor.addIngRow()">+ Agregar ingrediente</button></div>
+      <div class="live-preview">
+        <div class="lp-title">Vista previa</div>
+        <div class="lp-grid">
+          <div class="lp-stat"><div class="lp-l">COSTO</div><div class="lp-v" id="lp-cost">$—</div></div>
+          <div class="lp-stat"><div class="lp-l">VENTA</div><div class="lp-v" id="lp-pv" style="color:var(--gold2)">$—</div></div>
+          <div class="lp-stat"><div class="lp-l">FC</div><div class="lp-v" id="lp-fc">—%</div></div>
+          <div class="lp-stat"><div class="lp-l">MARGEN</div><div class="lp-v" id="lp-mg" style="color:var(--green2)">$—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div id="modal-del-btn"></div>
+      <button class="btn-ghost" onclick="window.modalEditor.closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="window.modalEditor.saveRecipe()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="del-overlay" onclick="if(event.target===this)window.modalEditor.closeDelModal()">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hd"><div class="modal-title" style="color:var(--red2)">Eliminar plato</div><button class="modal-close-x" onclick="window.modalEditor.closeDelModal()">✕</button></div>
+    <div class="modal-body"><div class="del-confirm">¿Eliminar <b id="del-name">este plato</b>?<br>Esta acción no se puede deshacer.</div></div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="window.modalEditor.closeDelModal()">Cancelar</button><button class="btn-danger" onclick="window.modalEditor.confirmDelete()">🗑 Eliminar</button></div>
+  </div>
+</div>
+
+<div class="save-b" id="sv-b">✓ Guardado</div>
+
+<!-- SCRIPTS -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="js/calculos.js"></script>
+<script src="js/equipos-negocio.js"></script>
+<script src="js/modal-editor.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/recetas.js"></script>
+<script src="js/ingredientes.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/rentabilidad.js"></script>
+<script src="js/reportes.js"></script>
+<script src="js/costeo-real.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/historial-precios.js"></script>
+<script src="js/asistente.js"></script>
+<script src="js/onboarding.js"></script>
+</body>
+</html>

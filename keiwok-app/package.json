@@ -1,0 +1,13 @@
+{
+  "name": "keiwok-costos",
+  "version": "3.1.0",
+  "description": "Sistema de Costos Keiwok",
+  "main": "login.html",
+  "window": {
+    "title": "Keiwok · Sistema de Costos",
+    "width": 1280,
+    "height": 800,
+    "min_width": 900,
+    "min_height": 600
+  }
+}
